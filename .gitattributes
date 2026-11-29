@@ -1,2 +1,20 @@
 # Normalize EOL for all files that Git considers text files.
 * text=auto eol=lf
+
+# ===== GitHub Linguist（语言统计）=====
+# 我们的 C++ 会被自动当成"生成代码/第三方"排除，这里强制计入
+src/**/*.cpp linguist-detectable=true
+src/**/*.h   linguist-detectable=true
+
+# 第三方依赖：不算（godot-cpp 是别人整套库，算了会把语言条吃满）
+godot-cpp/** linguist-vendored=true
+
+# 编译中间产物：不算
+src/.obj_fw/** linguist-generated=true
+
+# 备份文件：不算
+*.bak linguist-detectable=false
+
+# Godot 的导入元数据与 UID 文件：不算
+*.import linguist-detectable=false
+*.uid    linguist-detectable=false
