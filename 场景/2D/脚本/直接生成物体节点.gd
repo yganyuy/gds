@@ -9,7 +9,7 @@ class_name 直接生成物体节点
 @export var 延迟计时: float = 0.0
 @export_enum("服务端主动", "客户端请求") var 方式: int = 0
 
-signal 生成时(物体ID: int)   # ★ 改成 int
+signal 生成时(物体ID: int)
 signal 生成了
 
 func _ready() -> void:
@@ -20,34 +20,35 @@ func 直接生成物体():
 	if 生成的场景 == null:
 		push_error("[直接生成物体节点] 生成的场景未赋值: " + name)
 		return
-	if 目标节点 == null:
-		push_error("[直接生成物体节点] 目标节点未赋值: " + name)
-		return
 
 	if 延迟计时 > 0:
 		await get_tree().create_timer(延迟计时).timeout
 
 	实体功能.类型判断()
 
-	# 联机未建立时等信号，别急着单机生成
 	if 实体功能.服务还是客户 == 0:
-		if rpc联机方法.shi_fou_chuang_jian_le:
-			await rpc联机方法.创建了房间
+		if ENT联机创建器.服务器是否开放:
+			await ENT联机创建器.创建了房间
 		else:
-			await rpc联机方法.连上了
+			await ENT联机创建器.连上了
 		实体功能.类型判断()
 
 	var 实际执行 = false
 	var 新ID := 0
+	
+	var 实际挂载点 = 目标节点 
+	
 	match 方式:
 		0:  # 服务端主动
 			if 实体功能.服务还是客户 == 1:
-				var pid = rpc联机方法.wang_luo_id if rpc联机方法 else 1
-				新ID = 实体功能.生成物体(生成的场景, 目标节点, 挂载属性同步器, pid)
+				var pid = ENT基础数据.A3_账号ID 
+				#if ENT联机创建器 else 1
+				# ★ 4个参数，自动推断流ID
+				新ID = 实体功能.生成物体(生成的场景, 实际挂载点, 挂载属性同步器, pid)
 				实际执行 = true
 		1:  # 客户端请求
 			if 实体功能.服务还是客户 == 2:
-				新ID = 实体功能.生成物体(生成的场景, 目标节点, 挂载属性同步器, rpc联机方法.wang_luo_id)
+				新ID = 实体功能.生成物体(生成的场景, 实际挂载点, 挂载属性同步器, ENT基础数据.A3_账号ID)
 				实际执行 = true
 
 	if 实际执行:

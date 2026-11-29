@@ -1,5 +1,5 @@
 extends Node
-class_name 物体表
+class_name 物体表_类
 
 var 物体映射表: Dictionary = {}
 @export var 容许新物体为null: bool = true
@@ -64,16 +64,16 @@ func 获取所有物体的场景路径映射() -> Dictionary:
 			物体 = 数据
 		if 物体 == null or not is_instance_valid(物体):
 			continue
-		if not 物体.has_meta("chang_jing_lu_jing"):
+		if not 物体.has_meta("scene_path"): # ★ 必须改成 scene_path
 			continue
 		var pid = 物体.get_meta("pid", -1)
 		映射[id] = {
-			"路径": 物体.get_meta("chang_jing_lu_jing"),
+			"路径": 物体.get_meta("scene_path"), # ★ 必须改成 scene_path
 			"pid": pid,
-			"父节点路径": 获取物体父节点路径(物体)   # ★ 新增这一行
+			"父节点路径": 获取物体父节点路径(物体),
+			"名称": str(物体.name),##服务端已经改好名了，调用方直接拿，客户端照抄
 		}
 	return 映射
-# ★ 独立函数：获取某个物体在场景树中的父节点路径（无父节点则返回空 NodePath）
 func 获取物体父节点路径(物体: Node) -> NodePath:
 	if 物体 == null or not is_instance_valid(物体):
 		return NodePath("")

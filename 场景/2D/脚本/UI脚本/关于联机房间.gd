@@ -6,14 +6,14 @@ var 自身:Node=self
 
 
 func 创建房间():
-	rpc联机方法.Chuang_jian_fang_jian()
+	ENT联机创建器.开放服务器()
 	
 	
 	
 
 
 func 加入房间():
-	rpc联机方法.Jia_ru_fang_jian()
+	ENT联机创建器.加入服务器()
 	
 	
 	

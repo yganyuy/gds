@@ -1,0 +1,41 @@
+[gd_scene format=3 uid="uid://b1acngo58lmja"]
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_wlgux"]
+height = 0.67871094
+radius = 57.195313
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_wlgux"]
+
+[sub_resource type="Environment" id="Environment_wlgux"]
+background_color = Color(0.13333334, 0.08235294, 0, 1)
+adjustment_brightness = 0.85
+
+[sub_resource type="CameraAttributesPhysical" id="CameraAttributesPhysical_e1qx0"]
+
+[sub_resource type="Compositor" id="Compositor_u50p3"]
+
+[node name="三维世界根节点" type="Node3D" unique_id=1597634888]
+
+[node name="Bata" type="Node3D" parent="." unique_id=865292750]
+
+[node name="静态体3D" type="StaticBody3D" parent="Bata" unique_id=184693404]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.0957961, 0)
+
+[node name="碰撞形状3D" type="CollisionShape3D" parent="Bata/静态体3D" unique_id=2075555486]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.66064453, 0)
+shape = SubResource("CylinderShape3D_wlgux")
+debug_color = Color(0, 11.708403, 13.469126, 0.41960785)
+
+[node name="角色体3D" type="CharacterBody3D" parent="Bata" unique_id=178572120]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1183956, 0)
+
+[node name="相机3D" type="Camera3D" parent="Bata/角色体3D" unique_id=492138253]
+current = true
+
+[node name="碰撞形状3D" type="CollisionShape3D" parent="Bata/角色体3D" unique_id=2067556122]
+shape = SubResource("CapsuleShape3D_wlgux")
+
+[node name="世界环境" type="WorldEnvironment" parent="Bata" unique_id=1062254006]
+environment = SubResource("Environment_wlgux")
+camera_attributes = SubResource("CameraAttributesPhysical_e1qx0")
+compositor = SubResource("Compositor_u50p3")

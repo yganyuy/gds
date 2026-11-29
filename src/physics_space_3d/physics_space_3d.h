@@ -7,6 +7,8 @@
 #include <godot_cpp/classes/soft_body3d.hpp>
 #include <godot_cpp/variant/typed_array.hpp>
 #include <godot_cpp/variant/rid.hpp>
+#include <godot_cpp/core/object_id.hpp>
+#include <cstdint>
 
 namespace godot {
 
@@ -18,6 +20,7 @@ private:
     
     void _propagate_enter_space(Node *p_node);
     void _on_child_entered_tree(Node *p_node);
+    void _deferred_enter_space(uint64_t p_id); // ★ 改用 uint64_t
 
 protected:
     static void _bind_methods();

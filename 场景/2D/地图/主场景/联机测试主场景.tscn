@@ -1,0 +1,119 @@
+[gd_scene format=3 uid="uid://hgenc42oax3w"]
+
+[ext_resource type="Script" uid="uid://dply11fwywktn" path="res://场景/联机/创建房间.gd" id="2_ej4hv"]
+[ext_resource type="PackedScene" uid="uid://dn3gvmyh3mhsy" path="res://场景/2D/地图/关卡/map1/map_1.tscn" id="3_kxltg"]
+[ext_resource type="Texture2D" uid="uid://0dfpct728o80" path="res://场景/2D/贴图/Selection.png" id="4_0rnqw"]
+[ext_resource type="Script" uid="uid://c1383c6jcr7vf" path="res://场景/2D/脚本/UI脚本/网络IP修改.gd" id="5_etnag"]
+[ext_resource type="Script" uid="uid://c0hn0cirldr84" path="res://场景/2D/脚本/临时脚本/账号名称.gd" id="6_w47y1"]
+[ext_resource type="Script" uid="uid://b72b0k4sw3n04" path="res://场景/2D/脚本/UI脚本/账号密码.gd" id="7_84opc"]
+[ext_resource type="Script" uid="uid://g6iw6ri4jkgk" path="res://场景/2D/脚本/UI脚本/目标端口号.gd" id="8_453kr"]
+
+[node name="场景2" type="Node" unique_id=1153382421]
+
+[node name="画布层" type="CanvasLayer" parent="." unique_id=1763842583]
+
+[node name="控件" type="Control" parent="画布层" unique_id=1156291428]
+layout_mode = 3
+anchors_preset = 0
+
+[node name="创建房间" type="TextureButton" parent="画布层/控件" unique_id=1337455077 node_paths=PackedStringArray("control")]
+custom_minimum_size = Vector2(3.545, 2.345)
+layout_mode = 0
+offset_left = 192.0
+offset_top = 240.0
+offset_right = 416.0
+offset_bottom = 446.0
+script = ExtResource("2_ej4hv")
+control = NodePath("..")
+"默认地图场景" = ExtResource("3_kxltg")
+
+[node name="精灵" type="Sprite2D" parent="画布层/控件/创建房间" unique_id=1625546171]
+position = Vector2(112, 104)
+texture = ExtResource("4_0rnqw")
+metadata/_edit_lock_ = true
+
+[node name="标签" type="Label" parent="画布层/控件/创建房间/精灵" unique_id=1139219808]
+oversampling_with_scale = 2
+offset_left = -111.99999
+offset_top = -48.0
+offset_right = 21.000008
+offset_bottom = 7.0
+scale = Vector2(1.67, 1.67)
+text = "创建房间 "
+horizontal_alignment = 1
+vertical_alignment = 1
+metadata/_edit_lock_ = true
+
+[node name="加入房间" type="TextureButton" parent="画布层/控件" unique_id=794387631 node_paths=PackedStringArray("control")]
+custom_minimum_size = Vector2(3.545, 2.345)
+layout_mode = 0
+offset_left = 552.0
+offset_top = 248.0
+offset_right = 776.0
+offset_bottom = 454.0
+script = ExtResource("2_ej4hv")
+control = NodePath("..")
+
+[node name="精灵" type="Sprite2D" parent="画布层/控件/加入房间" unique_id=697095820]
+position = Vector2(112, 104)
+texture = ExtResource("4_0rnqw")
+metadata/_edit_lock_ = true
+
+[node name="标签" type="Label" parent="画布层/控件/加入房间/精灵" unique_id=1859432304]
+oversampling_with_scale = 2
+offset_left = -111.99999
+offset_top = -48.0
+offset_right = 21.000008
+offset_bottom = 7.0
+scale = Vector2(1.67, 1.67)
+text = "加入房间"
+horizontal_alignment = 1
+vertical_alignment = 1
+metadata/_edit_lock_ = true
+
+[node name="目标网络IP" type="LineEdit" parent="画布层/控件" unique_id=1833421570]
+layout_mode = 0
+offset_left = 344.0
+offset_top = 56.0
+offset_right = 659.0
+offset_bottom = 88.0
+text = "127.0.0.1"
+placeholder_text = "ipv4:"
+script = ExtResource("5_etnag")
+
+[node name="账号名称" type="LineEdit" parent="画布层/控件" unique_id=866074356]
+layout_mode = 0
+offset_left = 344.0
+offset_top = 90.0
+offset_right = 659.0
+offset_bottom = 122.0
+placeholder_text = "账号名称："
+script = ExtResource("6_w47y1")
+
+[node name="账号密码" type="LineEdit" parent="画布层/控件" unique_id=326416049]
+layout_mode = 0
+offset_left = 344.0
+offset_top = 124.0
+offset_right = 659.0
+offset_bottom = 156.0
+placeholder_text = "账号密码："
+script = ExtResource("7_84opc")
+
+[node name="加入的数据流" type="LineEdit" parent="画布层/控件" unique_id=1468919017]
+layout_mode = 0
+offset_left = 347.0
+offset_top = 20.0
+offset_right = 662.0
+offset_bottom = 52.0
+text = "1"
+placeholder_text = "房间号:"
+
+[node name="目标端口号" type="LineEdit" parent="画布层/控件" unique_id=870287232]
+layout_mode = 0
+offset_left = 347.0
+offset_top = 155.0
+offset_right = 662.0
+offset_bottom = 187.0
+text = "7788"
+placeholder_text = "目标端口号:"
+script = ExtResource("8_453kr")

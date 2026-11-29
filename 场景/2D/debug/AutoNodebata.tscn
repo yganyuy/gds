@@ -1,0 +1,8 @@
+[gd_scene format=3 uid="uid://ihtvuxr5adif"]
+
+[ext_resource type="Script" uid="uid://doayjdweodem8" path="res://场景/2D/debug/auto_nodebata.gd" id="1_e0fpl"]
+
+[node name="AutoNodebata" type="Node2D" unique_id=1022602700]
+script = ExtResource("1_e0fpl")
+
+[node name="2D节点" type="Node2D" parent="." unique_id=674620545]

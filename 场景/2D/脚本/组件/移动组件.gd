@@ -2,7 +2,7 @@ extends Node
 class_name 移动组件_2D
 
 ## 依赖（Autoload）：
-##   rpc联机方法 : wang_luo_id (0=单机 / 1=服务端 / 其他=客户端)
+##   ENT联机创建器 : 网络ID (0=单机 / 1=服务端 / 其他=客户端)
 ##   服务器调用  : 客户端→服务端 统一调用通道（远程函数调用.gd）
 ##   物理组件_2D : 速度向量 / 重力 / 物理模式 / 目标节点
 ##   实体功能    : 物体表 / 查找器
@@ -54,7 +54,7 @@ func _physics_process(delta: float) -> void:
 func _可执行() -> bool:
 	if not 初始化 or 引用的物理组件 == null:
 		return false
-	return rpc联机方法.wang_luo_id == 0 or rpc联机方法.wang_luo_id == 1
+	return ENT联机创建器.网络ID == 0 or ENT联机创建器.网络ID == 1
 
 #=============================== 物理更新 ===============================
 func _更新速度(delta: float) -> void:
@@ -134,7 +134,7 @@ func _执行取消跳跃() -> void:
 #=============================== 网络分发（唯一一处） ===============================
 ## 单机/服务端：本地直接执行；客户端：走"服务器调用"通道
 func _远程执行(方法名: String, 参数: Array) -> void:
-	if rpc联机方法.wang_luo_id == 0 or rpc联机方法.wang_luo_id == 1:
+	if ENT联机创建器.网络ID == 0 or ENT联机创建器.网络ID == 1:
 		callv(方法名, 参数)
 		return
 	var id := _取自身id()

@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="AutoNode" inherits="RefCounted" version="4.2">
+	<brief_description>
+		一个安全、轻量的弱引用包装器，用于追踪 Node 节点。
+	</brief_description>
+	<description>
+		在 Godot 中，如果一个节点被 queue_free() 销毁，持有它的普通变量会变成危险的 [code]&lt;Freed Object&gt;[/code]（野指针），强行访问会导致游戏崩溃。
+		[br][br]
+		[code]AutoNode[/code] 专门用于解决这个问题。它在底层使用 [code]ObjectID[/code] 追踪目标节点，当你访问它的 [member Node] 属性时，如果目标已被销毁，它会自动返回 [code]null[/code]，彻底杜绝野指针报错。
+		[br][br]
+		[b]使用示例：[/b]
+		[codeblock]
+		var 锁定目标: AutoNode = AutoNode.new()
+		锁定目标.Node = 敌人节点
+		
+		func _physics_process(delta):
+		    # 如果敌人被销毁，这里自动为 null，极度安全
+		    if 锁定目标.Node != null:
+		        锁定目标.Node.HP -= 10
+		[/codeblock]
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="get_node" qualifiers="const">
+			<return type="Node" />
+			<description>
+				获取当前追踪的节点。如果目标已被销毁（变成 Freed Object），则返回 [code]null[/code]。
+			</description>
+		</method>
+		<method name="is_valid" qualifiers="const">
+			<return type="bool" />
+			<description>
+				检查当前追踪的节点是否依然有效（存活）。等价于 [code]get_node() != null[/code]。
+				[br][br]
+				返回 [code]true[/code] 代表目标健在；返回 [code]false[/code] 代表目标已死。
+			</description>
+		</method>
+		<method name="set_node">
+			<return type="void" />
+			<param index="0" name="node" type="Node" />
+			<description>
+				设置要追踪的目标节点。你可以传入 [code]null[/code] 来主动清空追踪。
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="Node" type="Node" setter="set_node" getter="get_node">
+			追踪的目标节点。
+			[br][br]
+			[b]注意：[/b]当目标节点被销毁时，读取此属性会自动返回 [code]null[/code]，无需手动使用 [code]is_instance_valid()[/code] 进行判断。
+		</member>
+	</members>
+	<constants>
+	</constants>
+</class>

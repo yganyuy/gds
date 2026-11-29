@@ -14,11 +14,11 @@ func _ready() -> void:
 		属性配置 = 属性字典
 
 # ============ 自身 → CXT → 报错 ============
-func _设置属性(物体: Node, 属性路径: String, 值) -> bool:
+func _设置属性(物体: Node, 属性路径: String, 值, 维度: String = "2d") -> bool:
 	
 	# 1. 先尝试作为实体自身属性
 	if 属性路径 in 物体:
-		_写入(物体, 属性路径, 值)
+		_写入(物体, 属性路径, 值, 属性配置.获取类型(属性路径, 维度))
 		return true
 	
 	# 2. 实体自身没有，解析为组件路径
@@ -40,15 +40,13 @@ func _设置属性(物体: Node, 属性路径: String, 值) -> bool:
 			return true
 		return false
 	# 3. 组件节点上找属性
-	_写入(组件节点, 属性名, 值)
+	_写入(组件节点, 属性名, 值, 属性配置.获取类型(属性路径, 维度))
 	return true
 
 # 统一写入（复杂类型做深拷贝）
-func _写入(目标节点: Node, 属性名: String, 值):
+## 类型按"完整属性路径"查，不能用短名——字典的键是 组件类名.属性名
+func _写入(目标节点: Node, 属性名: String, 值, 实际类型: String = ""):
 	if 目标节点==null:return
-	#var 类型 = 属性配置.属性配置.get(属性名, "")
-	# 复杂类型用深拷贝，避免两端共享引用
-	var 实际类型 = 属性配置.属性配置.get(属性名, "")
 	if 实际类型 in ["Array", "Dictionary"]:
 		目标节点.set(属性名, 值.duplicate(true))
 	else:
@@ -73,8 +71,10 @@ func _查找组件节点(物体: Node, 组件类名: String) -> Node:
 func 进行属性设置同步(物体: Node, 数据: Dictionary):
 	if 物体 == null or 属性配置 == null:
 		return
+	##维度跟着实体走，和采集端同一套推导规则
+	var 维度:String = "3d" if 物体 is Node3D else "2d"
 	for 属性路径 in 数据.keys():
-		if 属性路径 not in 属性配置.属性配置:
-			continue
+		if 属性配置.获取类型(属性路径, 维度) == "":
+			continue##不在白名单里，忽略
 		var 值 = 数据[属性路径]
-		_设置属性(物体, 属性路径, 值)
+		_设置属性(物体, 属性路径, 值, 维度)

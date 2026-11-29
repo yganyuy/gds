@@ -1,7 +1,6 @@
 #include "physics_space_3d.h"
 #include <godot_cpp/classes/area3d.hpp>
 #include <godot_cpp/classes/physics_body3d.hpp>
-// 补充软体的头文件引入，确保编译器能识别
 #include <godot_cpp/classes/soft_body3d.hpp> 
 
 namespace godot {
@@ -30,7 +29,18 @@ namespace godot {
     }
 
     void PhysicsSpace3D::_on_child_entered_tree(Node* p_node) {
-        _propagate_enter_space(p_node);
+        if (p_node) {
+            callable_mp(this, &PhysicsSpace3D::_deferred_enter_space)
+                .call_deferred(static_cast<uint64_t>(p_node->get_instance_id()));
+        }
+    }
+
+    void PhysicsSpace3D::_deferred_enter_space(uint64_t p_id) {
+        ObjectID oid(p_id);
+        Node *p_node = Object::cast_to<Node>(ObjectDB::get_instance(oid));
+        if (p_node) {
+            _propagate_enter_space(p_node);
+        }
     }
 
     void PhysicsSpace3D::register_node(Node* p_node) {
@@ -44,30 +54,23 @@ namespace godot {
     void PhysicsSpace3D::_propagate_enter_space(Node* p_node) {
         if (!p_node) return;
 
-        // 处理刚体、静态体、角色体
         PhysicsBody3D* physics_body = Object::cast_to<PhysicsBody3D>(p_node);
         if (physics_body) {
             PhysicsServer3D::get_singleton()->body_set_space(physics_body->get_rid(), space_rid);
         }
-        // 处理区域
         else if (Area3D* area = Object::cast_to<Area3D>(p_node)) {
             PhysicsServer3D::get_singleton()->area_set_space(area->get_rid(), space_rid);
         }
-        // 处理软体（SoftBody3D 不继承自 PhysicsBody3D）
         else if (SoftBody3D* soft_body = Object::cast_to<SoftBody3D>(p_node)) {
-    
             PhysicsServer3D::get_singleton()->soft_body_set_space(soft_body->get_physics_rid(), space_rid);
         }
 
         TypedArray<Node> children = p_node->get_children();
         for (int i = 0; i < children.size(); i++) {
             Node* child = Object::cast_to<Node>(children[i]);
-
-            // 遇到嵌套的 PhysicsSpace3D 则不干涉
             if (Object::cast_to<PhysicsSpace3D>(child) && child != this) {
                 continue;
             }
-
             _propagate_enter_space(child);
         }
     }

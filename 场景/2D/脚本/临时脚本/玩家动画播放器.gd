@@ -10,7 +10,7 @@ signal 动画开始(动画名: String)
 signal 动画播放完毕(动画名: String)
 
 @export var 配置名: String = "默认"
-@export var 调试: bool = true
+@export var 调试: bool = false
 @export_range(0.01, 10.0, 0.05) var 默认速度倍率: float = 1.0
 
 var 当前速度倍率: float = 1.0

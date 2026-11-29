@@ -1,172 +1,218 @@
 extends Node
-class_name 生成物体  ##在全局中叫做 实体功能 
+class_name 生成物体
 
-var 是联机么:bool=false
-@export var 网络管理器:联机创建器=null
-@export var 场景同步器:场景同步=null
-@export var 自身物体表:物体表=null
-@export var 属性同步需要调用的节点:属性同步的依赖=null
-@export var 属性同步方式:int=2
-@export var 自动设置类型:bool=false
+var 是联机么: bool = false
+@export var 网络管理器: 联机创建器 = null
+@export var 数据流管理: 数据流管理器_类 = null 
+@export var 属性同步需要调用的节点: 属性同步的依赖 = null
+@export var 属性同步方式: int = 2
+@export var 场景同步器: 场景同步 = null
+@export var ID功能: ID功能_类 = null #  接入 ID 功能
 
-var 服务还是客户:int=0##0=单机 1=服务端 2=客户端 
-var 当前ID:int=0
-var 初始化场景已经同步:bool=false
-var 查找器:CXT=CXT.new()
+var 服务还是客户: int = 0##0=单机,1=服务端,2=客户端 
+var 查找器: CXT = CXT.new()
 
-signal 生成时(生成物,当前ID)
+@warning_ignore("unused_signal")
+signal 生成时(生成物, 流ID, 当前ID)##这*玩意儿别删 ID功能得用了 !
 
 func _ready():
+	# 1. 挂载场景同步器
+	if 场景同步器 == null:
+		场景同步器 = 场景同步.new()
+		场景同步器.name = "场景同步" 
+		add_child(场景同步器)
+	
+	# 2. 挂载数据流管理器（解决相互依赖，将其收编为子节点）
+	if 数据流管理 == null:
+		数据流管理 = 数据流管理器_类.new()
+		数据流管理.name = "数据流管理器"
+		add_child(数据流管理)
+		
+	# 3. 挂载 ID功能
+	if ID功能 == null:
+		ID功能 = ID功能_类.new()
+		ID功能.name = "ID功能"
+		add_child(ID功能)
+		
+	# 4. 其他依赖获取
 	if get_parent() == get_tree().root:
-		print("已自动加载",name)
-		if 自身物体表==null:
-			自身物体表=物体表.new()
-			self.add_child(自身物体表)
-		if 场景同步器==null:
-			var ou=场景同步.new()
-			self.add_child(ou)
-			场景同步器=ou
-	if 网络管理器==null:
-		网络管理器=rpc联机方法
-	if 属性同步需要调用的节点==null:
-		属性同步需要调用的节点=属性设置需要的依赖
+		if 网络管理器 == null: 网络管理器 = ENT联机创建器
+		if 属性同步需要调用的节点 == null: 属性同步需要调用的节点 = 属性设置需要的依赖
+	
 	类型判断()
-
-#func _physics_process(_delta: float) -> void:
-	#类型判断()
 
 func 类型判断():
-	if 网络管理器!=null:
-		是联机么=true
+	if 网络管理器 != null: 是联机么 = true
+	if 是联机么:
+		if not 网络管理器.服务器是否开放 and not 网络管理器.客户端是否开放: return
+	if 网络管理器 != null and 网络管理器.ENET.get_unique_id() == 1:
+		服务还是客户 = 1
 	else:
-		是联机么=false
-	if 是联机么==true:
-		if 网络管理器.shi_fou_chuang_jian_le==false and 网络管理器.shi_fou_jia_ru_fang_jian_le==false:
-			return
-	else:return
-	if 网络管理器.wang_luo.get_unique_id() == 1:
-		服务还是客户=1
-	else:服务还是客户=2
+		服务还是客户 = 2
 
-func 生成物体(生成素材:PackedScene=null,节点:Node2D=null,挂载属性同步器:bool=true,申请者的ID:int=-1)->int:
+# ============ 寻址工具 ============
+func _获取目标节点标识(节点) -> Variant:
+	if 节点 == null: return ""
+	if 节点.has_meta("id"): return int(节点.get_meta("id"))
+	return str(节点.get_path())
+
+func _解析目标节点标识(流ID: int, 标识) -> Node:
+	if 标识 is int:
+		var 流 = 数据流管理.获取数据流(流ID)
+		if 流 != null and 流.物体表 != null:
+			return 流.物体表.查找物体(int(标识))
+		return null
+	elif 标识 is String:
+		if 标识 == "": return null
+		return get_node_or_null(NodePath(标识))
+	return null
+
+# ============ 生成接口 ============
+func 生成物体(生成素材:PackedScene=null, 目标节点:Node=null, 挂载属性同步器:bool=true, 申请者的ID:int=-1, 流ID:int=-1)->int:
+	print(生成素材,申请者的ID)
 	类型判断()
-	if 是联机么==true and 服务还是客户!=0:
-		if 服务还是客户==2:
-			var pid =网络管理器.wang_luo_id
-			if 申请者的ID!=-1:pid=申请者的ID
-			客户端生成物体(生成素材,节点,pid,挂载属性同步器)
-			return self.当前ID#######$$$$$$$$@@@@@@@@@@@@
-		elif 服务还是客户==1:
-			var pid =网络管理器.wang_luo_id
-			if 申请者的ID!=-1:pid=申请者的ID
-			return 服务端生成物体(生成素材,节点,当前ID,pid,挂载属性同步器)
-	elif 是联机么==false or 服务还是客户==0:
-		var pid = 0
-		return 单机生成(生成素材,节点,当前ID,pid)
+	
+	##排查用：把"生成不了"的原因分开说清，别都归到"无法推断流ID"
+	if 生成素材 == null:
+		push_error("[生成失败] 生成素材(PackedScene)为空")
+		return 0
+	if 目标节点 == null:
+		push_error("[生成失败] 目标节点为空，实体没有地方挂")
+		return 0
+	
+	# 自动推断流ID
+	if 流ID == -1:
+		var 临时节点 = 目标节点
+		while 临时节点 != null:
+			if 临时节点 is 数据流_子:
+				流ID = 临时节点.流ID
+				break
+			临时节点 = 临时节点.get_parent()
+		
+		if 流ID == -1 and 服务还是客户 == 2:
+			流ID = 数据流管理.当前客户端流ID
+			
+		if 流ID == -1:
+			push_error("[生成失败] 无法推断流ID：目标节点 '" + str(目标节点.get_path()) + "' 的父链里没有 数据流_子（实体必须挂在 数据流_子/物理空间 下面）")
+			return 0
+
+	var 流 = 数据流管理.获取数据流(流ID)
+	if 流 == null: 
+		push_error("生成失败：找不到流ID " + str(流ID))
+		return 0
+	
+	if 是联机么 and 服务还是客户 != 0:
+		if 服务还是客户 == 2:
+			var pid = ENT基础数据.A3_账号ID if 申请者的ID == -1 else 申请者的ID
+			rpc请求生成.rpc_id(1, 流ID, 生成素材.resource_path, _获取目标节点标识(目标节点), pid, 挂载属性同步器)
+			return -1 
+		elif 服务还是客户 == 1:
+			var pid = ENT基础数据.A3_账号ID if 申请者的ID == -1 else 申请者的ID
+			# ★ 直接执行生成，拿回分配的 ID
+			var 分配ID = _执行生成(流, 生成素材, 目标节点, -1, pid, 挂载属性同步器)
+			# 广播给客户端
+			rpc同步生成.rpc(流ID, 生成素材.resource_path, _获取目标节点标识(目标节点), 分配ID, pid, 挂载属性同步器)
+			return 分配ID
+	elif 服务还是客户 == 0:
+		# 单机模式
+		return _执行生成(流, 生成素材, 目标节点, -1, 0, false)
 	return 0
 
-func 删除物体(ID:int):
-	类型判断()
-	if 服务还是客户==0:
-		单机删除(ID)
-	elif 服务还是客户==1:
-		服务端删除物体(ID)
-	elif 服务还是客户==2:
-		rpc("rpc请求删除", ID)
-
-func 单机生成(生成素材,节点,ID,pid)->int:
-	if 生成素材==null or 节点==null: return 0
-	self.当前ID += 1
-	ID=当前ID
-	_生成(生成素材,节点,ID,pid,false)
-	return ID
-
-func 单机删除(ID):
-	if 自身物体表!=null:
-		var 设置物体 = 自身物体表.查找物体(ID)
-		if 设置物体==null:return
-		设置物体.queue_free()
-
-func 服务端生成物体(生成素材,节点,ID,pid,挂载属性同步器)->int:
-	类型判断()
-	self.当前ID += 1
-	ID=当前ID
-	_生成(生成素材,节点,ID,pid,挂载属性同步器)
-	rpc同步生成.rpc(生成素材.resource_path, 节点.get_path(),self.当前ID,pid,挂载属性同步器)
-	return ID
-
-func 服务端删除物体(ID):
-	类型判断()
-	if 服务还是客户!=1: return
-	if _删除(ID)!=false:
-		rpc("rpc同步删除", ID)
-
-func 客户端生成物体(生成素材,节点,pid,挂载属性同步器):
-	类型判断()
-	if 生成素材==null or 节点==null: return
-	rpc请求生成.rpc_id(1, 生成素材.resource_path, 节点.get_path(),pid,挂载属性同步器)
-
-func _删除(id) -> bool:
-	if 自身物体表!=null:
-		var 设置物体 = 自身物体表.查找物体(id)
-		if 设置物体==null: return false
-		设置物体.queue_free()
-		return true
-	else:return false
-
-func _生成(生成素材,节点,ID,pid,挂载属性同步器:bool=true):
-	if 生成素材==null or 节点==null: return
-	var 生成物=生成素材.instantiate()
-	var 网络状态同步器:同步属性=null
+func 删除物体(ID: int, 流ID: int = -1):
+	# 客户端的宽容：自动使用当前客户端流ID
+	if 流ID == -1 and 服务还是客户 == 2:
+		流ID = 数据流管理.当前客户端流ID
 	
-	生成物.set_meta("id", ID)
-	生成物.set_meta("chang_jing_lu_jing", 生成素材.resource_path)
-	生成物.set_meta("pid",pid)
-	
-	if 属性同步方式==2:
-		if 生成物.has_node("同步属性"):
-			网络状态同步器=生成物.get_node_or_null("同步属性")
-		else:
-			if 挂载属性同步器==true:
-				网络状态同步器=同步属性.new()
-				生成物.add_child(网络状态同步器)
-				网络状态同步器.name= "网络状态同步器%d" % ID
-	生成物.name = str(生成物.name) + str(ID)
-	节点.add_child(生成物)
-	if 自身物体表!=null and 生成物!=null:
-		自身物体表.加入物体(生成物,ID)
-	生成时.emit(生成物,ID)
+	# 服务端的严谨：如果不传流ID，直接报错并终止！
+	if 流ID == -1:
+		push_error("★ [删除失败] 服务端/单机调用删除物体时，必须显式传入 流ID！物体ID: " + str(ID))
+		return
 
-# 客户端强制同步服务端ID，避免本地ID错乱
-@rpc("any_peer","call_local","reliable")
-func rpc同步生成(素材路径: String, 父节点路径: NodePath,ID:int,pid:int,挂载属性同步器:bool):
-	if 服务还是客户 == 1: return
-	var 素材 = load(素材路径) as PackedScene
-	if 素材 == null: return
-	var 父节点 = get_node(父节点路径) as Node2D
-	if 父节点 == null: return
-	
-	# 关键修复：强制更新本地当前ID，防止后续生成冲突
-	self.当前ID = max(self.当前ID, ID)
-	
-	_生成(素材,父节点,ID,pid,挂载属性同步器)
+	var 流 = 数据流管理.获取数据流(流ID)
+	if 流 == null:
+		push_error("★ [删除失败] 找不到流ID: " + str(流ID))
+		return
 
-@rpc("any_peer", "reliable")
-func rpc请求生成(素材路径: String, 父节点路径: NodePath,pid,挂载属性同步器:bool):
-	类型判断()
-	if 服务还是客户 == 2: return
-	var 素材 = load(素材路径) as PackedScene
-	var 父节点 = get_node(父节点路径) as Node2D
-	if 素材 == null or 父节点 == null: return
-	服务端生成物体(素材, 父节点,当前ID,pid,挂载属性同步器)
+	if 服务还是客户 == 0 or 服务还是客户 == 1:
+		_执行删除(流ID, ID)
+		if 是联机么: 
+			rpc("rpc同步删除", 流ID, ID)
+	elif 服务还是客户 == 2:
+		rpc_id(1, "rpc请求删除", 流ID, ID)
 
+# ============ 底层生成逻辑 ============
+# ★ 这里现在极其干净，只负责实例化、挂载树、物理隔离
+func _执行生成(流: 数据流_子, 生成素材: PackedScene, 目标节点: Node, ID: int, pid: int, 挂载属性同步器: bool, 名称: String = "") -> int:
+	if 生成素材 == null or 目标节点 == null: return -1
+	var 生成物 = 生成素材.instantiate()
+	
+	if 名称 != "":
+		生成物.name = 名称##客户端重建时用服务端下发的名字，不用场景根名
+	生成物.set_meta("scene_path", 生成素材.resource_path)
+	生成物.set_meta("pid", pid)
+	生成物.set_meta("lid", 流.流ID) 
+	生成物.name = str(生成物.name) + "_待分配"
+	
+	目标节点.add_child(生成物)
+	
+	# 注册物理隔离
+	var 临时节点 = 目标节点
+	var 物理空间节点 = null
+	while 临时节点 != null:
+		if 临时节点.has_method("register_node"):##2D/3D 的物理空间都提供这个方法，不写死类型
+			物理空间节点 = 临时节点
+			break
+		临时节点 = 临时节点.get_parent()
+		
+	if 物理空间节点 != null and 物理空间节点.has_method("register_node"):
+		物理空间节点.register_node(生成物)
+		#print("★ [物理隔离] 已将动态生成的 ", 生成物.name, " 塞入独立物理空间")
+		
+	# ★ 核心：把发号、挂同步器、入表全扔给 ID功能
+	ID功能.ID分配(生成物, 挂载属性同步器, 0, ID, 流)
+	
+	return 生成物.get_meta("id")
+
+func _执行删除(流ID: int, ID: int) -> bool:
+	var 流 = 数据流管理.获取数据流(流ID)
+	if 流 != null and 流.物体表 != null:
+		var 物体 = 流.物体表.查找物体(ID)
+		if 物体 != null:
+			物体.queue_free()
+			return true
+		##排查用：删不掉时把这条流现有的 ID 列出来，最常见的原因是把 pid 当成 id 传了
+		push_warning("[删除物体] 流" + str(流ID) + " 里没有 ID=" + str(ID) + " 的实体；现有 ID：" + str(流.物体表.获取所有ID()))
+	return false
+
+# ============ RPC 网络同步 ============
 @rpc("any_peer", "call_local", "reliable")
-func rpc同步删除(ID:int):
+func rpc同步生成(流ID: int, 素材路径: String, 目标节点标识, ID: int, pid: int, 挂载属性同步器: bool):
 	if 服务还是客户 == 1: return
-	_删除(ID)
+	var 流 = 数据流管理.获取数据流(流ID)
+	if 流 == null: return
+	var 目标节点 = _解析目标节点标识(流ID, 目标节点标识)
+	if 目标节点 == null: return
+	
+	流.内部物体ID计数 = max(流.内部物体ID计数, ID) 
+	_执行生成(流, load(素材路径), 目标节点, ID, pid, 挂载属性同步器)
 
 @rpc("any_peer", "reliable")
-func rpc请求删除(ID:int):
-	类型判断()
+func rpc请求生成(流ID: int, 素材路径: String, 目标节点标识, pid, 挂载属性同步器: bool):
 	if 服务还是客户 == 2: return
-	服务端删除物体(ID)
+	var 流 = 数据流管理.获取数据流(流ID)
+	if 流 == null: return
+	var 目标节点 = _解析目标节点标识(流ID, 目标节点标识)
+	if 目标节点 == null: return
+	
+	# 服务端处理客户端的生成请求
+	var 分配ID = _执行生成(流, load(素材路径), 目标节点, -1, pid, 挂载属性同步器)
+	rpc同步生成.rpc(流ID, 素材路径, 目标节点标识, 分配ID, pid, 挂载属性同步器)
+
+@rpc("any_peer", "reliable")
+func rpc同步删除(流ID: int, ID: int):
+	if 服务还是客户 != 1: _执行删除(流ID, ID)
+
+@rpc("any_peer", "reliable")
+func rpc请求删除(流ID: int, ID: int):
+	if 服务还是客户 != 1: return
+	删除物体(ID, 流ID)

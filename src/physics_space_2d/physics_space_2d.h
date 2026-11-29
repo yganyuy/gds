@@ -6,6 +6,8 @@
 #include <godot_cpp/classes/collision_object2d.hpp>
 #include <godot_cpp/variant/typed_array.hpp>
 #include <godot_cpp/variant/rid.hpp>
+#include <godot_cpp/core/object_id.hpp>
+#include <cstdint> // ★ 确保 uint64_t 可用
 
 namespace godot {
 
@@ -17,6 +19,7 @@ private:
     
     void _propagate_enter_space(Node *p_node);
     void _on_child_entered_tree(Node *p_node);
+    void _deferred_enter_space(uint64_t p_id); // ★ 改用 uint64_t
 
 protected:
     static void _bind_methods();
@@ -25,7 +28,6 @@ public:
     PhysicsSpace2D();
     ~PhysicsSpace2D();
 
-    // 暴露给 GDScript 的接口
     RID get_space_rid() const;
     void register_node(Node *p_node);
 

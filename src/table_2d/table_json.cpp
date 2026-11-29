@@ -72,6 +72,7 @@ namespace {
             out.type = JsonValue::Type::Array; ++position_; skip_ws();
             if (!at_end() && text_[position_] == ']') { ++position_; return true; }
             while (true) {
+                skip_ws(); // 逗号、换行、缩进之后要先跳过空白，否则多行数组的第二个元素解析不到
                 JsonValue val; if (!parse_val(val, d + 1)) return false;
                 out.array_value.push_back(val);
                 skip_ws();

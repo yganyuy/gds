@@ -18,7 +18,8 @@ func _ready() -> void:
 			输出节点.emit(结果)
 			break
 		else:
-			await get_tree().create_timer(0.1).timeout
+			#本节点可能被动态物整个移出场景树，那时 get_tree() 是 null，借 autoload 的树来计时
+			await 实体功能.get_tree().create_timer(0.1).timeout
 			结果 = 查找器.FIND(查找物体, 查找名, 1, true)
 			
 	if 找完自己删==true:self.queue_free()

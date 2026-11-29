@@ -106,6 +106,79 @@
 			</description>
 		</method>
 
+		<method name="get_last_error">
+			<return type="String" />
+			<description>
+				返回最近一次 [method load_from_json] 或 [method save_to_json] 的错误文本；成功时为空字符串。
+
+				[b]用法：[/b]载入失败时先用它看一眼原因，而不是只看返回的 [code]false[/code]。
+			</description>
+		</method>
+
+		<method name="has_row">
+			<return type="bool" />
+			<param index="0" name="row" type="String" />
+			<description>
+				判断某一行是否存在。用它区分"行不存在"和"值恰好是空字符串"——[method get_value] 在两种情况下都返回空字符串。
+			</description>
+		</method>
+
+		<method name="has_column">
+			<return type="bool" />
+			<param index="0" name="col" type="String" />
+			<description>
+				判断某一列是否存在。
+			</description>
+		</method>
+
+		<method name="set_value">
+			<return type="bool" />
+			<param index="0" name="row" type="String" />
+			<param index="1" name="col" type="String" />
+			<param index="2" name="value" type="String" />
+			<description>
+				直接修改一个单元格，成功返回 [code]true[/code]。行或列不存在时返回 [code]false[/code]，不会新建行。
+
+				[b]注意：[/b]值必须是字符串，请自行用 [code]str()[/code] 转换。
+			</description>
+		</method>
+
+		<method name="get_row_values">
+			<return type="PackedStringArray" />
+			<param index="0" name="row" type="String" />
+			<description>
+				返回某一行的全部值，顺序与表头一致；行不存在时返回空数组。
+			</description>
+		</method>
+
+		<method name="get_row_names">
+			<return type="PackedStringArray" />
+			<description>
+				按插入顺序返回所有行名。
+			</description>
+		</method>
+
+		<method name="get_column_names">
+			<return type="PackedStringArray" />
+			<description>
+				返回所有列名，顺序即 [method add_row] 需要的数据顺序。
+			</description>
+		</method>
+
+		<method name="get_row_count">
+			<return type="int" />
+			<description>
+				返回当前行数。
+			</description>
+		</method>
+
+		<method name="get_table_name">
+			<return type="String" />
+			<description>
+				返回表名（来自 JSON 的 [code]table_name[/code] 字段）。
+			</description>
+		</method>
+
 	</methods>
 	<members>
 	</members>

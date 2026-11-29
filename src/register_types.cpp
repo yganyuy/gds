@@ -7,6 +7,7 @@
 #include "physics_space_2d/physics_space_2d.h" 
 #include "physics_space_3d/physics_space_3d.h" 
 #include  "simple_tracker_2d/simple_tracker_2d.h"
+#include "Auto_Node/Auto_Node.h"
 //#######引入上面的头文就是你自定义#######
 #include <gdextension_interface.h>
 #include <godot_cpp/core/defs.hpp>
@@ -26,7 +27,7 @@ void initialize_my_module(ModuleInitializationLevel p_level) {
     GDREGISTER_CLASS(PhysicsSpace3D); 
     GDREGISTER_CLASS(PhysicsSpace2D); 
     GDREGISTER_CLASS(SimpleTracker2D); 
-
+    GDREGISTER_CLASS(AutoNode);
      // 注册你的类
 }
 

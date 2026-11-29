@@ -64,8 +64,11 @@ public:
             }
         }
 
+        // 重名时不要再往 row_names 里塞一份，否则保存出来会出现重复键
+        if (rows.find(actual_name) == rows.end()) {
+            row_names.push_back(actual_name);
+        }
         rows[actual_name] = new_row;
-        row_names.push_back(actual_name);
     }
 
     std::optional<std::string> get_value(const std::string& row_name, const std::string& col_name) const {
@@ -110,5 +113,58 @@ public:
         }
 
         build_index();
+    }
+
+    // ===== 以下方法供 GDScript 侧调用（原来全都拿不到） =====
+
+    bool has_row(const std::string& row_name) const {
+        return rows.find(row_name) != rows.end();
+    }
+
+    bool has_column(const std::string& col_name) const {
+        return col_name_to_index_.find(col_name) != col_name_to_index_.end();
+    }
+
+    // 直接改一个单元格，替代"删行再重加"
+    bool set_value(const std::string& row_name, const std::string& col_name, const std::string& value) {
+        auto row_it = rows.find(row_name);
+        if (row_it == rows.end()) return false;
+
+        auto col_it = col_name_to_index_.find(col_name);
+        if (col_it == col_name_to_index_.end()) return false;
+
+        size_t col_idx = col_it->second;
+        if (col_idx >= row_it->second.size()) return false;
+
+        row_it->second[col_idx] = value;
+        return true;
+    }
+
+    std::vector<std::string> get_row_values(const std::string& row_name) const {
+        auto it = rows.find(row_name);
+        if (it == rows.end()) return {};
+        return it->second;
+    }
+
+    std::vector<std::string> get_row_names() const {
+        return row_names;
+    }
+
+    std::vector<std::string> get_column_names() const {
+        std::vector<std::string> names;
+        names.reserve(headers.size());
+        for (const auto& h : headers) names.push_back(h.name);
+        return names;
+    }
+
+    size_t row_count() const {
+        return rows.size();
+    }
+
+    void clear() {
+        headers.clear();
+        rows.clear();
+        row_names.clear();
+        col_name_to_index_.clear();
     }
 };

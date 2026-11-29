@@ -157,7 +157,7 @@ func _造成伤害(目标: Node, 生命组件实例: 生命组件):
 	
 	if not 生命组件实例.是否存活():
 		return
-	if rpc联机方法.wang_luo_id!=1 and rpc联机方法.wang_luo_id!=0:
+	if ENT联机创建器.网络ID!=1 and ENT联机创建器.网络ID!=0:
 		return
 	# 计算击退方向
 	var 击退方向 = _计算击退方向(目标)

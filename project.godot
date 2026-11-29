@@ -24,7 +24,7 @@ buses/default_bus_layout="uid://cwwwqs8anpkp2"
 [autoload]
 
 DsInspector="*res://addons/ds_inspector/DsInspector.gd"
-"rpc联机方法"="*uid://bbxjk07y2fqeo"
+"ENT联机创建器"="*uid://bbxjk07y2fqeo"
 "UI管理"="*uid://br0k7a4xutlf5"
 "实体功能"="*uid://2cnghpbmucbg"
 "属性同步调用器"="*uid://brab5h2ruaxnn"

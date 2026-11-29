@@ -8,7 +8,7 @@
 [ext_resource type="AudioStream" uid="uid://44bjq3nnojnp" path="res://场景/2D/音频/音乐/dididi.ogg" id="6_hynng"]
 [ext_resource type="Script" uid="uid://bfha6f20l8e06" path="res://场景/2D/脚本/UI脚本/UI启用.gd" id="7_scund"]
 [ext_resource type="Script" uid="uid://clrqm6av2iufn" path="res://场景/2D/脚本/切换地图.gd" id="8_lgny7"]
-[ext_resource type="PackedScene" uid="uid://hgenc42oax3w" path="res://场景/2D/地图/主场景/场景2.tscn" id="9_5c6og"]
+[ext_resource type="PackedScene" uid="uid://hgenc42oax3w" path="res://场景/2D/地图/主场景/联机测试主场景.tscn" id="9_5c6og"]
 
 [node name="Node2D" type="Node2D" unique_id=1329713838]
 

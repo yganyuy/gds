@@ -9,7 +9,6 @@
 [ext_resource type="Script" uid="uid://dsphqeewueuo5" path="res://场景/2D/脚本/组件/移动组件.gd" id="7_xtemi"]
 [ext_resource type="Script" uid="uid://ch8f2nxarkpe" path="res://场景/2D/脚本/临时脚本/p设置.gd" id="8_pkwd7"]
 [ext_resource type="Script" uid="uid://clliftlxu5cxq" path="res://场景/2D/脚本/组件/生命组件.gd" id="9_vy442"]
-[ext_resource type="Script" uid="uid://db367q4dr7pyo" path="res://场景/2D/脚本/组件/武器槽组件.gd" id="10_cqanw"]
 [ext_resource type="Script" uid="uid://b1qjm8sqtepvx" path="res://场景/2D/脚本/组件/背包组件.gd" id="11_14ahd"]
 [ext_resource type="Texture2D" uid="uid://d3w5ca6twp6en" path="res://场景/2D/贴图/crossbow_pulling_2 (1).png" id="12_lb4xv"]
 [ext_resource type="Script" uid="uid://dxwnjosbero37" path="res://场景/2D/脚本/关联脚本/移动与动画关联.gd" id="12_wl6fx"]
@@ -1248,7 +1247,7 @@ metadata/_edit_lock_ = true
 [node name="腹部" type="Bone2D" parent="骨骼动画序列/mi/骨架2D" unique_id=491765200]
 position = Vector2(0, 17.000002)
 rotation = 1.6207694
-scale = Vector2(0.99999833, 0.99999833)
+scale = Vector2(0.9999982, 0.9999982)
 rest = Transform2D(-0.049952235, 0.99875116, -0.99875116, -0.049952235, 0, 17.000002)
 
 [node name="右大腿关节" type="Bone2D" parent="骨骼动画序列/mi/骨架2D/腹部" unique_id=2005302166]
@@ -1314,13 +1313,6 @@ rest = Transform2D(1, 0, 0, 1, 24.219803, 3.7949028)
 [node name="右小胳膊" type="Bone2D" parent="骨骼动画序列/mi/骨架2D/腹部/胸腔/上胸腔/右大胳膊关节/右胳膊" unique_id=1847332273]
 position = Vector2(24.918842, -2.2475662)
 rest = Transform2D(1, 0, 0, 1, 24.918842, -2.2475662)
-
-[node name="武器槽" type="Node2D" parent="骨骼动画序列/mi/骨架2D/腹部/胸腔/上胸腔/右大胳膊关节/右胳膊/右小胳膊" unique_id=777399795 node_paths=PackedStringArray("背包组件引用")]
-position = Vector2(6.891384, -2.3471432)
-rotation = -1.6207694
-scale = Vector2(1.0000014, 1.0000014)
-script = ExtResource("10_cqanw")
-"背包组件引用" = NodePath("../../../../../../../../../../背包组件")
 
 [node name="右手" type="Bone2D" parent="骨骼动画序列/mi/骨架2D/腹部/胸腔/上胸腔/右大胳膊关节/右胳膊/右小胳膊" unique_id=1187561614]
 position = Vector2(11.935072, -1.5981789)
