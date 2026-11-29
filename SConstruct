@@ -14,6 +14,12 @@ env = SConscript("godot-cpp/SConstruct")
 # 4. 头文件路径 (让 C++ 的 #include 能找到 src 及其子目录)
 env.Append(CPPPATH=["src/"])
 
+# 4.1 让编译器按 UTF-8 读源码
+# MSVC 默认按系统代码页(GBK)读 .cpp，会把 UTF-8 的中文注释/字符串字面量解释成乱码（C4819）
+# /utf-8 = /source-charset:utf-8 + /execution-charset:utf-8，读入和字面量两侧都按 UTF-8
+if env["platform"] == "windows":
+    env.Append(CCFLAGS=["/utf-8"])
+
 # ==============================================================================
 # 5. 递归收集源码和头文件（自动排除 .obj_fw 等隐藏目录）
 # ==============================================================================
