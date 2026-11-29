@@ -1,4 +1,4 @@
-#include "register_types.h"
+﻿#include "register_types.h"
 #include "Locator/my_Locator.h"    
 #include "example/example.h"
 #include "material/material_container.h"
@@ -47,4 +47,3 @@ extern "C" {
         init_obj.set_minimum_library_initialization_level(MODULE_INITIALIZATION_LEVEL_SCENE);
         return init_obj.init();
     }
-}// 语言统计刷新验证（可删）
