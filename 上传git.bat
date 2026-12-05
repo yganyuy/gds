@@ -120,7 +120,7 @@ echo   分支：!BRANCH!
 echo --------------------------------------------
 set "CONFIRM="
 set /p "CONFIRM=确认继续吗？（直接回车 = 继续，输入 n = 取消）："
-if /i "!CONFIRM!"=="n" (
+if /i "!CONFIRM:~0,1!"=="n" (
 	echo.
 	echo 已取消：没有提交，也没有推送。
 	pause
