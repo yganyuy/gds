@@ -50,21 +50,26 @@ func 类型判断():
 	else:
 		服务还是客户 = 2
 
-# ============ 寻址工具 ============
-func _获取目标节点标识(节点) -> Variant:
+# ============ 寻址工具（全项目唯一实现，属性同步等系统都复用它）============
+## 有 id 就用 id（两端路径不同也没事），没有 id 就用节点路径（本地手动挂载的也能跑）
+func 获取物体标识(节点) -> Variant:
 	if 节点 == null: return ""
 	if 节点.has_meta("id"): return int(节点.get_meta("id"))
 	return str(节点.get_path())
 
-func _解析目标节点标识(流ID: int, 标识) -> Node:
+func 解析物体标识(流ID: int, 标识) -> Node:
 	if 标识 is int:
 		var 流 = 数据流管理.获取数据流(流ID)
 		if 流 != null and 流.物体表 != null:
 			return 流.物体表.查找物体(int(标识))
 		return null
 	elif 标识 is String:
-		if 标识 == "": return null
-		return get_node_or_null(NodePath(标识))
+		if (标识 as String).is_empty(): return null
+		##get_path() 给的是 /root 开头的绝对路径，从场景树根解析最稳
+		var 节点 = get_tree().root.get_node_or_null(NodePath(标识))
+		if 节点 == null:
+			节点 = get_node_or_null(NodePath(标识))
+		return 节点
 	return null
 
 # ============ 生成接口 ============
@@ -104,14 +109,14 @@ func 生成物体(生成素材:PackedScene=null, 目标节点:Node=null, 挂载�
 	if 是联机么 and 服务还是客户 != 0:
 		if 服务还是客户 == 2:
 			var pid = ENT基础数据.A3_账号ID if 申请者的ID == -1 else 申请者的ID
-			rpc请求生成.rpc_id(1, 流ID, 生成素材.resource_path, _获取目标节点标识(目标节点), pid, 挂载属性同步器)
+			rpc请求生成.rpc_id(1, 流ID, 生成素材.resource_path, 获取物体标识(目标节点), pid, 挂载属性同步器)
 			return -1 
 		elif 服务还是客户 == 1:
 			var pid = ENT基础数据.A3_账号ID if 申请者的ID == -1 else 申请者的ID
 			# ★ 直接执行生成，拿回分配的 ID
 			var 分配ID = _执行生成(流, 生成素材, 目标节点, -1, pid, 挂载属性同步器)
 			# 广播给客户端
-			rpc同步生成.rpc(流ID, 生成素材.resource_path, _获取目标节点标识(目标节点), 分配ID, pid, 挂载属性同步器)
+			rpc同步生成.rpc(流ID, 生成素材.resource_path, 获取物体标识(目标节点), 分配ID, pid, 挂载属性同步器)
 			return 分配ID
 	elif 服务还是客户 == 0:
 		# 单机模式
@@ -190,7 +195,7 @@ func rpc同步生成(流ID: int, 素材路径: String, 目标节点标识, ID: i
 	if 服务还是客户 == 1: return
 	var 流 = 数据流管理.获取数据流(流ID)
 	if 流 == null: return
-	var 目标节点 = _解析目标节点标识(流ID, 目标节点标识)
+	var 目标节点 = 解析物体标识(流ID, 目标节点标识)
 	if 目标节点 == null: return
 	
 	流.内部物体ID计数 = max(流.内部物体ID计数, ID) 
@@ -201,7 +206,7 @@ func rpc请求生成(流ID: int, 素材路径: String, 目标节点标识, pid, 
 	if 服务还是客户 == 2: return
 	var 流 = 数据流管理.获取数据流(流ID)
 	if 流 == null: return
-	var 目标节点 = _解析目标节点标识(流ID, 目标节点标识)
+	var 目标节点 = 解析物体标识(流ID, 目标节点标识)
 	if 目标节点 == null: return
 	
 	# 服务端处理客户端的生成请求

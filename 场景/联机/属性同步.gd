@@ -13,6 +13,8 @@ var 上次值: Dictionary = {}
 var 父节点: Node
 var 维度: String = "2d"##按实体类型推：Node3D=3d，其余都是2d
 var 物体ID: int = -1
+## 寻址标识：有 id 时是 int，没有 id 时是节点路径字符串（本地手动挂载也能用）
+var 物体标识: Variant = ""
 var 所在流ID: int = -1
 var 初始化: bool = false
 var 计时器: float = 0.0
@@ -26,9 +28,8 @@ func _ready():
 	
 	父节点 = get_parent()
 	维度 = "3d" if 父节点 is Node3D else "2d"
-	if 父节点 and 父节点.has_meta("id"):
-		物体ID = 父节点.get_meta("id")
-		所在流ID = 父节点.get_meta("lid", -1) 
+	_解析寻址()
+	if 有寻址标识():
 		_保存当前值()
 		
 	if 属性配置 == null:
@@ -36,6 +37,37 @@ func _ready():
 	if 初始化同步:
 		申请进行同步()
 	初始化 = true
+
+## 寻址：有 id 用 id（两端路径不同也不影响），没 id 用节点路径（引擎内置函数手动挂载的也能跑）
+func _解析寻址() -> void:
+	if 父节点 == null:
+		return
+	物体标识 = 实体功能.获取物体标识(父节点)
+	if 父节点.has_meta("id"):
+		物体ID = int(父节点.get_meta("id"))
+		所在流ID = int(父节点.get_meta("lid", -1))
+	if 所在流ID == -1:
+		所在流ID = _找所属流ID()
+	if 所在流ID == -1:
+		push_warning("[属性同步] " + str(父节点.name) + " 找不到所属数据流，属性同步不会生效")
+
+## 没有 lid 的物件（静态物 / 本地手动挂载）向上找最近的 数据流_子
+func _找所属流ID() -> int:
+	var 临时:Node = 父节点
+	while 临时 != null:
+		var 流:数据流_子 = 临时 as 数据流_子
+		if 流 != null:
+			return 流.流ID
+		临时 = 临时.get_parent()
+	return -1
+
+## 物体标识可能是 int（有 id）也可能是 String（路径），不能直接跟 "" 比，否则 int != String 会报错
+func 有寻址标识() -> bool:
+	if 物体标识 is int:
+		return true
+	if 物体标识 is String:
+		return not (物体标识 as String).is_empty()
+	return false
 
 func _process(delta):
 	if 属性同步调用器 == null or 属性同步调用器.服务还是客户 != 1 or not 初始化:
@@ -92,10 +124,18 @@ func _值是否变化(属性名: String, 当前值):
 	return 当前值 != 上次
 
 func 自动触发():
-	var 数据 = {}
+	var 数据 = 取全量数据()
+	if 数据.is_empty(): return
+	属性同步调用器.属性同步(所在流ID, 物体标识, 数据)
+
+## 只构造全量数据、不发送；供"新玩家加入时的初始快照"复用
+func 取全量数据() -> Dictionary:
+	if 属性配置 == null or not 有寻址标识():
+		return {}
+	var 数据:Dictionary = {}
 	for 属性名 in 属性配置.获取属性名列表(维度):
 		数据[属性名] = _获取属性值(属性名)
-	属性同步调用器.属性同步(所在流ID, 物体ID, 数据)
+	return 数据
 
 func 变化时同步():
 	if not 初始化: return
@@ -106,11 +146,11 @@ func 变化时同步():
 			变化[属性名] = 当前值
 			上次值[属性名] = 当前值
 	if 变化.size() > 0:
-		属性同步调用器.属性同步(所在流ID, 物体ID, 变化)
+		属性同步调用器.属性同步(所在流ID, 物体标识, 变化)
 
 func 申请进行同步():
 	if 属性同步调用器 == null or 属性同步调用器.服务还是客户 != 1 \
-		or 父节点 == null or not 父节点.has_meta("id") \
+		or 父节点 == null or not 有寻址标识() \
 		or 属性配置 == null:
 		return
 	match 同步方式:

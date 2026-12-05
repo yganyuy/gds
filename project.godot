@@ -10,7 +10,8 @@ config_version=5
 
 [application]
 
-config/name="创游模板rpc"
+config/name="简中易"
+config/version="0.01bata"
 run/main_scene="uid://bwu34rb4a5x3v"
 config/features=PackedStringArray("4.8", "Mobile")
 boot_splash/bg_color=Color(0, 0, 0, 1)
@@ -31,11 +32,6 @@ DsInspector="*res://addons/ds_inspector/DsInspector.gd"
 "属性设置需要的依赖"="*uid://df8u1txbbh6r"
 "属性字典"="*uid://cpkk1clkc33ex"
 "远程函数调用"="*uid://criaqsosq1yfk"
-
-[display]
-
-window/stretch/mode="canvas_items"
-window/stretch/aspect="expand"
 
 [editor_plugins]
 

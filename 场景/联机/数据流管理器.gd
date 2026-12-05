@@ -33,7 +33,7 @@ func _实例化数据流节点(流ID: int):
 	
 	get_tree().current_scene.add_child(新流节点)
 	
-	# ★ 存入物体表，自动绑定 tree_exited 信号进行清理
+	# ★ 存入物体表；销毁后靠"懒清理"（查找时发现 weakref 失效就地移除），不挂 tree_exited
 	数据流表.加入物体(新流节点, 流ID)
 	print("[数据流管理器] 创建成功: ", 新流节点.name)
 
@@ -55,6 +55,8 @@ func rpc_登记房间玩家(流ID:int, 账号ID:int):
 	#名单一变，等玩家的动态物会被唤醒，但它们还要过 ID分配队列，等一拍再补发映射
 	await get_tree().create_timer(0.1).timeout
 	实体功能.场景同步器.发送场景映射给客户端(请求者, 流ID)
+	##结构同步完再补状态：只发给这个新玩家，不然他看到的全是默认值
+	属性同步调用器.发送全量属性给(请求者, 流ID)
 
 func 标记玩家离线(网络ID:int):
 	for 流ID in 数据流表.获取所有ID():

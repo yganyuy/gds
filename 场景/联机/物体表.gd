@@ -11,7 +11,9 @@ func 加入物体(新物体: Node = null, 加入物体的id: int = 1):
 	if 新物体 == null and 容许新物体为null == false:
 		return
 	物体映射表[加入物体的id] = weakref(新物体)
-	新物体.tree_exited.connect(当物体销毁.bind(加入物体的id))
+	##不要在这里连 tree_exited：它的语义是"离开场景树"，换父节点（remove_child+add_child）也会触发，
+	##会把还活着的实体从表里删掉，导致属性同步/远程调用/删除全部按 ID 找不到。
+	##清理交给"懒清理"：查找物体 / 获取所有ID 里发现 weakref 失效就地移除。
 	物体数变化时(新物体, 加入物体的id)
 
 func 查找物体(id: int):
@@ -29,6 +31,7 @@ func 移除物体(物体id: int):
 	if 物体映射表.has(物体id):
 		物体映射表.erase(物体id)
 
+## 显式清理：需要"立刻从表里摘掉"时调用（正常销毁交给懒清理即可）
 func 当物体销毁(物体id: int):
 	if 物体映射表.has(物体id):
 		物体映射表.erase(物体id)
@@ -50,8 +53,17 @@ func 移除空数据(物体id: int):
 func 物体数变化时(新物体, 物体id):
 	物体数变化了.emit(新物体, 物体id)
 
+## 只返回"还活着"的 id；顺手把失效条目清掉（懒清理）
 func 获取所有ID() -> Array:
-	return 物体映射表.keys()
+	var 有效: Array = []
+	for id in 物体映射表.keys():
+		var 数据 = 物体映射表[id]
+		var 物体 = 数据.get_ref() if 数据 is WeakRef else 数据
+		if 物体 == null or not is_instance_valid(物体):
+			物体映射表.erase(id)
+			continue
+		有效.append(id)
+	return 有效
 
 func 获取所有物体的场景路径映射() -> Dictionary:
 	var 映射: Dictionary = {}
