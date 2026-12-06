@@ -375,3 +375,64 @@ python -m SCons platform=windows target=template_debug
 ```
 
 编完 **必须重启 Godot 编辑器**（ClassDB 缓存 DLL 里的类登记）。
+
+---
+
+## 九、可查询性索引：这些坑网上查得到吗？
+
+> **检索日期**：2026-12-06
+> **检索环境**：Godot 4.8-dev6 + godot-cpp（本仓库自带版本）
+> **评级说明**：
+> - **易** = 搜英文报错原文，前几条就有答案
+> - **中** = 能搜到相关线索，但要自己拼
+> - **难** = 只能去读 godot-cpp 源码
+> - **空白** = 社区里没有现成资料，只能自己测出来
+>
+> ⚠️ 这张表是**某一时刻的快照**。Godot 版本迭代、issue 关闭、文章下线都会让它过期；用之前先按"关键词"自己搜一遍确认。
+
+### 9.1 总表
+
+| # | 现象 | 根因 | 查得到吗 | 推荐搜索词 |
+|---|---|---|---|---|
+| 1 | 中文变 `æ¯æä¸­æ` / `è®¿é®è´¦æ·` | `String(const char*)` 按 **Latin-1** 解释，不是 UTF-8 | **易** | `godot-cpp String utf8 latin1` |
+| 2 | 编译报 `C4819`，中文注释报错 | MSVC 默认按本地代码页（GBK）读 UTF-8 源码 | **易** | `MSVC C4819 utf-8 中文` |
+| 3 | 属性只剩一个 / `Setter method ... not found` | `ADD_PROPERTY` 不会替你 `bind_method` | **中** | `gdextension "Setter method" "not found"` |
+| 4 | vararg 方法签名编译失败 | godot-cpp 只接受 `(const Variant**, GDExtensionInt, GDExtensionCallError&)` | **难** | 搜不到，直接看 `godot-cpp/include/godot_cpp/core/method_bind.hpp` |
+| 5 | 中文**方法名**在 GDScript 里调不到 | `StringName` 隐式走 `String(const char*)` → Latin-1 | **空白** | 无。只能自己 dump `ClassDB.class_get_method_list()` 发现 |
+| 6 | 中文**类名**能不能用 | 上游曾不支持，需专门 PR 放开 | **中** | `gdextension unicode class name` |
+| 7 | `Animation` 没有 `set_loop` | Godot 4 改成 `set_loop_mode(枚举)` | **易** | `godot 4 Animation set_loop_mode` |
+
+### 9.2 有据可查的参考资料（检索于 2026-12-06）
+
+| 主题 | 链接 |
+|---|---|
+| Latin-1 问题（godot-cpp issue） | https://github.com/godotengine/godot-cpp/issues/784 |
+| Latin-1 问题（godot issue） | https://github.com/godotengine/godot/issues/100641 |
+| 允许 Unicode 类名的 PR | https://github.com/godotengine/godot/pull/96501 |
+| ClassDB 属性注册内部机制 | https://vorlac.github.io/gdextension-docs/type_system/classdb-internals/ |
+| C4819 与 `/utf-8`（中文文章） | https://www.volcengine.com/article/742918 |
+
+### 9.3 检索策略（比背坑更有用）
+
+1. **搜英文报错原文，不要搜中文描述。**
+   `"Setter method" "not found"` 比 "属性注册失败" 有效十倍——引擎和 godot-cpp 的报错都是英文的。
+
+2. **中文标识符相关的问题，搜不到就直接读 godot-cpp 源码。**
+   `include/godot_cpp/core/*.hpp` 里的模板签名就是"文档"。
+
+3. **用探针脚本自证，别在网上找答案。**
+   `ClassDB.class_get_property_list()` / `class_get_method_list()` / `class_get_signal_list()`
+   一跑就知道注册成什么样（见 8.5）。
+
+4. **判断一条坑是不是"中文特有"**：
+   - 把中文换成英文，问题还在 → **通用坑**（有英文资料）
+   - 换成英文就好了 → **中文特有坑**（大概率搜不到）
+
+### 9.4 结论
+
+中文写 C++ 的成本，**不在"错得更频繁"，而在"错得更孤独"**：
+
+- 前两类（编码、编译参数）有成熟资料，是"已知边界"
+- 后几类（中文方法名、vararg、属性注册）没有现成答案，只能靠**探针 + 读源码 + 自己记文档**
+
+所以这份文档本身的存在意义，就是**把"空白"那几行填上**——下次不用再孤独一遍。

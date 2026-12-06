@@ -10,3 +10,5 @@ src/.obj_fw/
 *.exp
 *.lib
 *.pdb
+# MSVC 链接临时文件
+addons/bin/~*
