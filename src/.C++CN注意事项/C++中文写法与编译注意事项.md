@@ -376,6 +376,46 @@ python -m SCons platform=windows target=template_debug
 
 编完 **必须重启 Godot 编辑器**（ClassDB 缓存 DLL 里的类登记）。
 
+### 8.7 节点属性必须用 `PROPERTY_HINT_NODE_TYPE`，否则显示成"资源"
+
+**现象**：检查器里本该拖节点的槽位，显示成一个 **`.p` 图标的资源槽**，节点拖不进去；存下来也是空的。
+
+**原因**：`Variant::OBJECT` + `PROPERTY_HINT_NONE` 时，编辑器的默认解释是"**资源**"，不是"节点"。
+
+```cpp
+// ❌ 检查器里画成资源槽（.p 图标）
+ADD_PROPERTY(PropertyInfo(Variant::OBJECT, String::utf8("监测的节点"),
+              PROPERTY_HINT_NONE, String::utf8("Node")), ...);
+
+// ✅ 节点类型提示（Godot 4.2+），hint_string 写目标类名
+ADD_PROPERTY(PropertyInfo(Variant::OBJECT, String::utf8("监测的节点"),
+              PROPERTY_HINT_NODE_TYPE, String::utf8("Node")), ...);
+ADD_PROPERTY(PropertyInfo(Variant::OBJECT, String::utf8("引用的动画播放器"),
+              PROPERTY_HINT_NODE_TYPE, String::utf8("AnimationPlayer")), ...);
+```
+
+**补充：不是 Node 也不是 Resource 的类型（比如 `RefCounted` 扩展类）**
+
+编辑器里**根本没有对应控件**，硬画出来只会是个误导人的资源框。
+正确做法是只留 `STORAGE`，让它不进检查器，改用代码赋值：
+
+```cpp
+// 动画表（Table2D 是 RefCounted）：只存储，不在检查器里显示
+ADD_PROPERTY(PropertyInfo(Variant::OBJECT, String::utf8("动画表"),
+              PROPERTY_HINT_NONE, String::utf8(""), PROPERTY_USAGE_STORAGE), ...);
+```
+
+**用探针验证 hint 对不对**（比肉眼看检查器可靠）：
+
+| 数值 | 含义 |
+|---|---|
+| `hint=0` | NONE（当资源处理） |
+| `hint=34` | **NODE_TYPE（节点槽位）** |
+| `hint=17` | RESOURCE_TYPE（资源槽位） |
+| `usage=6` | 可存可编辑 |
+| `usage=2` | 仅存储（检查器里不显示） |
+| `usage=4` | 仅编辑（只读状态） |
+
 ---
 
 ## 九、可查询性索引：这些坑网上查得到吗？
@@ -401,6 +441,7 @@ python -m SCons platform=windows target=template_debug
 | 5 | 中文**方法名**在 GDScript 里调不到 | `StringName` 隐式走 `String(const char*)` → Latin-1 | **空白** | 无。只能自己 dump `ClassDB.class_get_method_list()` 发现 |
 | 6 | 中文**类名**能不能用 | 上游曾不支持，需专门 PR 放开 | **中** | `gdextension unicode class name` |
 | 7 | `Animation` 没有 `set_loop` | Godot 4 改成 `set_loop_mode(枚举)` | **易** | `godot 4 Animation set_loop_mode` |
+| 8 | 节点槽位显示成资源（`.p` 图标），拖不进去 | `OBJECT` 用了 `PROPERTY_HINT_NONE`，编辑器按资源处理 | **中** | `godot PropertyInfo PROPERTY_HINT_NODE_TYPE` |
 
 ### 9.2 有据可查的参考资料（检索于 2026-12-06）
 
