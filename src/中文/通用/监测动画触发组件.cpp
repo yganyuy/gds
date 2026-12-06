@@ -49,13 +49,19 @@ void 监测动画触发组件::_bind_methods() {
     ClassDB::bind_method(StringName(String::utf8("获取启用自动绑定")), &监测动画触发组件::获取启用自动绑定);
     ClassDB::bind_method(StringName(String::utf8("获取正在播放")), &监测动画触发组件::获取正在播放);
 
-    ADD_PROPERTY(PropertyInfo(Variant::OBJECT, String::utf8("监测的节点"), PROPERTY_HINT_NONE, String::utf8("Node")),
+    // 节点类属性必须用 PROPERTY_HINT_NODE_TYPE（=34），hint_string 写目标类名。
+    // 用 PROPERTY_HINT_NONE 的话编辑器会把它当成"资源"来画槽位（图标是个 .p 的占位），
+    // 拖节点进去根本接不上 —— 这是 Godot 4.2+ 才有的节点类型提示。
+    ADD_PROPERTY(PropertyInfo(Variant::OBJECT, String::utf8("监测的节点"), PROPERTY_HINT_NODE_TYPE, String::utf8("Node")),
                   String::utf8("设置监测的节点"), String::utf8("获取监测的节点"));
-    ADD_PROPERTY(PropertyInfo(Variant::OBJECT, String::utf8("引用的动画播放器"), PROPERTY_HINT_NONE, String::utf8("AnimationPlayer")),
+    ADD_PROPERTY(PropertyInfo(Variant::OBJECT, String::utf8("引用的动画播放器"), PROPERTY_HINT_NODE_TYPE, String::utf8("AnimationPlayer")),
                   String::utf8("设置引用的动画播放器"), String::utf8("获取引用的动画播放器"));
     ADD_PROPERTY(PropertyInfo(Variant::STRING, String::utf8("配置文件路径")),
                   String::utf8("设置配置文件路径"), String::utf8("获取配置文件路径"));
-    ADD_PROPERTY(PropertyInfo(Variant::OBJECT, String::utf8("动画表"), PROPERTY_HINT_NONE, String::utf8("Table2D")),
+    // Table2D 是 RefCounted，既不是 Node 也不是 Resource —— 编辑器里没有对应的槽位控件，
+    // 硬画出来就是一个误导人的资源框。所以只保留 STORAGE（可从代码读写），不在检查器里显示；
+    // 实际使用走 配置文件路径 自动加载即可。
+    ADD_PROPERTY(PropertyInfo(Variant::OBJECT, String::utf8("动画表"), PROPERTY_HINT_NONE, String::utf8(""), PROPERTY_USAGE_STORAGE),
                   String::utf8("设置动画表"), String::utf8("获取动画表"));
 
     ADD_PROPERTY(PropertyInfo(Variant::INT, String::utf8("预播放行数")),
