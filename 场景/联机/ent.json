@@ -1,7 +1,7 @@
 {
   "table_name": "ent",
   "headers": [
-	{ "name": "访问账户ip", "type": "string", "default": "" },
+	{ "name": "访问者连接ID", "type": "string", "default": "" },
 	{ "name": "账户的ID", "type": "string", "default": "" },
 	{ "name": "昵称", "type": "string", "default": "" },
 	{ "name": "账户密码", "type": "string", "default": "" }

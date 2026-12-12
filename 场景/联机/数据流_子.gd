@@ -10,7 +10,7 @@ var 物理空间: Node = null
 ## 房间维度：0=2D物理空间，1=3D物理空间，-1=不挂物理空间（纯逻辑房间）
 var 维度: int = -1
 var 内部物体ID计数: int = 0 # 仅服务端/单机使用
-var 在当前房间内的玩家:Dictionary={} # 账号ID(int) -> 网络ID(int)；值为 0 表示离线
+var 在当前房间内的玩家:Dictionary={} # 账号ID -> 这次连接的编号（ENET 随机分配的）；值为 0 表示离线
 var debug:bool=true
 
 func _ready():

@@ -105,14 +105,14 @@ func 加入服务器成功():
 
 func 有客户端退出访问(peer_id: int):
 	#关心这件事的人自己连 有人退 信号，这里只负责发事件
-	#退出 = 离线：找出"访问账户ip"等于这个 peer 的那一行，只把这一行的这一列清空
+	#退出 = 离线：找出「访问者连接ID」等于这个连接的那一行，只把这一行的这一列清空
 	var 目标行名:String = ""
 	for 行名 in 需要访问的表格.get_row_names():
-		if 需要访问的表格.get_value(行名,"访问账户ip") == str(peer_id):
+		if 需要访问的表格.get_value(行名,"访问者连接ID") == str(peer_id):
 			目标行名 = 行名
 			break
 	if 目标行名 != "":
-		需要访问的表格.set_value(目标行名,"访问账户ip","")
+		需要访问的表格.set_value(目标行名,"访问者连接ID","")
 	有人退.emit(peer_id)
 	print("有人退了，ID：", peer_id)
 
@@ -127,16 +127,16 @@ func 创建账户(账户名称:String,账户密码:String):##前提是自身已�
 	elif 服务器是否开放==true:
 		执行创建账户(账户名称,账户密码,str(multiplayer.get_unique_id()))
 
-func 执行创建账户(账户名称:String,账户密码:String,访问账户ip:String):
+func 执行创建账户(账户名称:String,账户密码:String,访问者连接ID:String):
 	if 账户名称=="": return
 	if 需要访问的表格.get_value(账户名称,"账户的ID")!="":
 		print("账户已存在：",账户名称)
 		创建账号失败(-1)##-1指的是账户已存在；房主自己注册时走本地
 		return
-	##列顺序必须和 ent.json 的 headers 一致：访问账户ip / 账户的ID / 昵称 / 账户密码
-	需要访问的表格.add_row(账户名称,[访问账户ip,str(ENT基础数据.B1_账号计数器),账户名称,账户密码])
-	print("创建账户成功：",账户名称," 账户ID=",ENT基础数据.B1_账号计数器,"访问者ipv4=",访问账户ip)
-	var 目标peer:int = int(访问账户ip)
+	##列顺序必须和 ent.json 的 headers 一致：访问者连接ID / 账户的ID / 昵称 / 账户密码
+	需要访问的表格.add_row(账户名称,[访问者连接ID,str(ENT基础数据.B1_账号计数器),账户名称,账户密码])
+	print("创建账户成功：",账户名称," 账户ID=",ENT基础数据.B1_账号计数器," 连接ID=",访问者连接ID)
+	var 目标peer:int = int(访问者连接ID)
 	if 目标peer == 1:
 		接收服务端的账号ID返回(ENT基础数据.B1_账号计数器)##房主自己注册，直接本地执行
 	else:
@@ -165,7 +165,7 @@ func 创建账号失败(error:int=-1):##-1账户已存在。同上
 func rpc_登录账户(账户名称:String,账户密码:String):
 	if not 服务器是否开放: return
 	var 请求者:int = multiplayer.get_remote_sender_id()##以服务端看到的发送者为准，客户端传的只作兼容保留
-	var 访问账户ip:String = str(请求者)
+	var 访问者连接ID:String = str(请求者)
 	var 记录密码:String = 需要访问的表格.get_value(账户名称,"账户密码")
 	if 记录密码=="" or 记录密码!=账户密码:
 		print("登录失败：账户不存在或密码错误 -> ",账户名称)
@@ -175,8 +175,8 @@ func rpc_登录账户(账户名称:String,账户密码:String):
 	var 账户ID:String = 需要访问的表格.get_value(账户名称,"账户的ID")
 	var 昵称:String = 需要访问的表格.get_value(账户名称,"昵称")
 	需要访问的表格.remove_row(账户名称)
-	需要访问的表格.add_row(账户名称,[访问账户ip,账户ID,昵称,记录密码])
-	print("登录成功：",账户名称," peer=",访问账户ip)
+	需要访问的表格.add_row(账户名称,[访问者连接ID,账户ID,昵称,记录密码])
+	print("登录成功：",账户名称," 连接ID=",访问者连接ID)
 	rpc_id(请求者,"接收服务端的账号ID返回",int(账户ID))##登录成功也要回传，否则客户端不知道自己是哪个账号
 
 @rpc("any_peer","reliable")

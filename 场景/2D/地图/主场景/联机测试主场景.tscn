@@ -6,6 +6,7 @@
 [ext_resource type="Script" uid="uid://c1383c6jcr7vf" path="res://场景/2D/脚本/UI脚本/网络IP修改.gd" id="5_etnag"]
 [ext_resource type="Script" uid="uid://c0hn0cirldr84" path="res://场景/2D/脚本/临时脚本/账号名称.gd" id="6_w47y1"]
 [ext_resource type="Script" uid="uid://b72b0k4sw3n04" path="res://场景/2D/脚本/UI脚本/账号密码.gd" id="7_84opc"]
+[ext_resource type="Script" uid="uid://1wsd2tyv8kva" path="res://场景/2D/debug/加入的数据流.gd" id="7_hou6h"]
 [ext_resource type="Script" uid="uid://g6iw6ri4jkgk" path="res://场景/2D/脚本/UI脚本/目标端口号.gd" id="8_453kr"]
 
 [node name="场景2" type="Node" unique_id=1153382421]
@@ -99,7 +100,7 @@ offset_bottom = 156.0
 placeholder_text = "账号密码："
 script = ExtResource("7_84opc")
 
-[node name="加入的数据流" type="LineEdit" parent="画布层/控件" unique_id=1468919017]
+[node name="加入的数据流" type="LineEdit" parent="画布层/控件" unique_id=1468919017 node_paths=PackedStringArray("要修改的数据流")]
 layout_mode = 0
 offset_left = 347.0
 offset_top = 20.0
@@ -107,6 +108,8 @@ offset_right = 662.0
 offset_bottom = 52.0
 text = "1"
 placeholder_text = "房间号:"
+script = ExtResource("7_hou6h")
+"要修改的数据流" = NodePath("../加入房间")
 
 [node name="目标端口号" type="LineEdit" parent="画布层/控件" unique_id=870287232]
 layout_mode = 0
@@ -117,3 +120,5 @@ offset_bottom = 187.0
 text = "7788"
 placeholder_text = "目标端口号:"
 script = ExtResource("8_453kr")
+
+[connection signal="text_changed" from="画布层/控件/加入的数据流" to="画布层/控件/加入的数据流" method="修改目标数据流"]
