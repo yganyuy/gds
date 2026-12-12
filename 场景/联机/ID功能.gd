@@ -61,14 +61,9 @@ func 加入ID分配栈(节点: Node, 目标ID: int = -1, 挂载标志: bool = tr
 func ID分配(节点: Node, 挂载标志: bool = true, 分配深度: int = 0, 目标ID: int = -1, 流对象: 数据流_子 = null):
 	if not is_instance_valid(节点): return
 	
-	# ★ 自动推断流对象
+	# ★ 自动推断流对象（"节点属于哪个房间"交给数据流管理器；不含自身：自己是实体，父母才是流）
 	if 流对象 == null:
-		var 临时节点 = 节点.get_parent()
-		while 临时节点 != null:
-			if 临时节点 is 数据流_子:
-				流对象 = 临时节点
-				break
-			临时节点 = 临时节点.get_parent()
+		流对象 = 实体功能.数据流管理.找所属流(节点, false)
 	if 流对象 == null:
 		push_error("★ [ID功能] 无法推断节点所属数据流: " + 节点.name)
 		return

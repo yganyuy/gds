@@ -85,12 +85,8 @@ func _处理初始化() -> void:
 	queue_free()
 
 func _找所属数据流() -> 数据流_子:
-	var 临时:Node = get_parent()
-	while 临时 != null:
-		if 临时 is 数据流_子:
-			return 临时
-		临时 = 临时.get_parent()
-	return null
+	## 动态物 的父节点才是实体，所以从父节点开始找（包含自身）
+	return 实体功能.数据流管理.找所属流(get_parent(), true)
 
 func _重新登记物理空间(节点:Node) -> void:
 	#和 实体功能._执行生成 里一样的动作：向上找最近的物理空间并登记（2D/3D 都认）

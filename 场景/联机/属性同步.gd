@@ -42,24 +42,15 @@ func _ready():
 func _解析寻址() -> void:
 	if 父节点 == null:
 		return
-	物体标识 = 实体功能.获取物体标识(父节点)
+	物体标识 = 双端物体查找逻辑.获取标识(父节点)
 	if 父节点.has_meta("id"):
 		物体ID = int(父节点.get_meta("id"))
 		所在流ID = int(父节点.get_meta("lid", -1))
 	if 所在流ID == -1:
-		所在流ID = _找所属流ID()
+		## 没有 lid 的物件（静态物 / 本地手动挂载）向上找最近的 数据流_子
+		所在流ID = 实体功能.数据流管理.获取节点所属流ID(父节点, true)
 	if 所在流ID == -1:
 		push_warning("[属性同步] " + str(父节点.name) + " 找不到所属数据流，属性同步不会生效")
-
-## 没有 lid 的物件（静态物 / 本地手动挂载）向上找最近的 数据流_子
-func _找所属流ID() -> int:
-	var 临时:Node = 父节点
-	while 临时 != null:
-		var 流:数据流_子 = 临时 as 数据流_子
-		if 流 != null:
-			return 流.流ID
-		临时 = 临时.get_parent()
-	return -1
 
 ## 物体标识可能是 int（有 id）也可能是 String（路径），不能直接跟 "" 比，否则 int != String 会报错
 func 有寻址标识() -> bool:

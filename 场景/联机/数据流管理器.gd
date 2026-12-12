@@ -40,6 +40,27 @@ func _实例化数据流节点(流ID: int):
 func 获取数据流(流ID: int) -> 数据流_子:
 	return 数据流表.查找物体(流ID) as 数据流_子
 
+## 从节点向上找它所属的数据流（房间）。这是"节点属于哪个房间"的唯一实现。
+## 是否包含自身：ID分配 / 动态物 这类"自己是实体、父母才是流"的场景传 false；
+## 生成时按目标节点推断流则传 true。
+func 找所属流(节点: Node, 是否包含自身: bool = true) -> 数据流_子:
+	if 节点 == null:
+		return null
+	var 临时:Node = 节点 if 是否包含自身 else 节点.get_parent()
+	while 临时 != null:
+		var 流:数据流_子 = 临时 as 数据流_子
+		if 流 != null:
+			return 流
+		临时 = 临时.get_parent()
+	return null
+
+## 同一个东西的 int 版本：找不到返回 -1
+func 获取节点所属流ID(节点: Node, 是否包含自身: bool = true) -> int:
+	var 流:数据流_子 = 找所属流(节点, 是否包含自身)
+	if 流 == null:
+		return -1
+	return 流.流ID
+
 func 销毁数据流(流ID: int):
 	var 流节点 = 获取数据流(流ID)
 	if 流节点 != null:
