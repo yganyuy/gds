@@ -115,8 +115,11 @@ func 生成物体(生成素材:PackedScene=null, 目标节点:Node=null, 挂载�
 			var pid = ENT基础数据.A3_账号ID if 申请者的ID == -1 else 申请者的ID
 			# ★ 直接执行生成，拿回分配的 ID
 			var 分配ID = _执行生成(流, 生成素材, 目标节点, -1, pid, 挂载属性同步器)
-			# 广播给客户端
-			rpc同步生成.rpc(流ID, 生成素材.resource_path, 获取物体标识(目标节点), 分配ID, pid, 挂载属性同步器)
+			# 只发给"本流名单里的人"，跨房间的收不到（以前 rpc() 是全场广播）
+			for 账号ID in 流.在当前房间内的玩家:
+				var peer:int = int(流.在当前房间内的玩家[账号ID])
+				if peer <= 1: continue##0=离线标记，1=房主本机
+				rpc_id(peer, "rpc同步生成", 流ID, 生成素材.resource_path, 获取物体标识(目标节点), 分配ID, pid, 挂载属性同步器)
 			return 分配ID
 	elif 服务还是客户 == 0:
 		# 单机模式
@@ -141,7 +144,11 @@ func 删除物体(ID: int, 流ID: int = -1):
 	if 服务还是客户 == 0 or 服务还是客户 == 1:
 		_执行删除(流ID, ID)
 		if 是联机么: 
-			rpc("rpc同步删除", 流ID, ID)
+			## 只发给本流名单里的人
+			for 账号ID in 流.在当前房间内的玩家:
+				var peer:int = int(流.在当前房间内的玩家[账号ID])
+				if peer <= 1: continue##0=离线标记，1=房主本机
+				rpc_id(peer, "rpc同步删除", 流ID, ID)
 	elif 服务还是客户 == 2:
 		rpc_id(1, "rpc请求删除", 流ID, ID)
 
@@ -190,7 +197,7 @@ func _执行删除(流ID: int, ID: int) -> bool:
 	return false
 
 # ============ RPC 网络同步 ============
-@rpc("any_peer", "call_local", "reliable")
+@rpc("any_peer", "reliable")
 func rpc同步生成(流ID: int, 素材路径: String, 目标节点标识, ID: int, pid: int, 挂载属性同步器: bool):
 	if 服务还是客户 == 1: return
 	var 流 = 数据流管理.获取数据流(流ID)
@@ -211,7 +218,11 @@ func rpc请求生成(流ID: int, 素材路径: String, 目标节点标识, pid, 
 	
 	# 服务端处理客户端的生成请求
 	var 分配ID = _执行生成(流, load(素材路径), 目标节点, -1, pid, 挂载属性同步器)
-	rpc同步生成.rpc(流ID, 素材路径, 目标节点标识, 分配ID, pid, 挂载属性同步器)
+	## 只发给本流名单里的人
+	for 账号ID in 流.在当前房间内的玩家:
+		var peer:int = int(流.在当前房间内的玩家[账号ID])
+		if peer <= 1: continue##0=离线标记，1=房主本机
+		rpc_id(peer, "rpc同步生成", 流ID, 素材路径, 目标节点标识, 分配ID, pid, 挂载属性同步器)
 
 @rpc("any_peer", "reliable")
 func rpc同步删除(流ID: int, ID: int):

@@ -13,7 +13,16 @@ func 属性同步(流ID: int, 物体标识, 数据: Dictionary) -> void:
 	实体功能.类型判断()
 	match 实体功能.服务还是客户:
 		0: _执行同步(流ID, 物体标识, 数据)
-		1: rpc("rpc同步属性", 流ID, 物体标识, 数据)
+		1:
+			## 服务端自己先应用：改成定向发送后，服务端不会再收到自己的包
+			_执行同步(流ID, 物体标识, 数据)
+			## 只发给"本流名单里的人"，跨房间的收不到（以前 rpc() 是全场广播）
+			var 流 = 实体功能.数据流管理.获取数据流(流ID)
+			if 流 != null:
+				for 账号ID in 流.在当前房间内的玩家:
+					var peer:int = int(流.在当前房间内的玩家[账号ID])
+					if peer <= 1: continue##0=离线标记，1=房主本机
+					rpc_id(peer, "rpc同步属性", 流ID, 物体标识, 数据)
 		2: pass
 
 func 申请同步(流ID: int, 物体标识, 数据: Dictionary) -> void:
@@ -22,7 +31,7 @@ func 申请同步(流ID: int, 物体标识, 数据: Dictionary) -> void:
 	else:
 		属性同步(流ID, 物体标识, 数据)
 
-@rpc("any_peer", "call_local", "reliable")
+@rpc("any_peer", "reliable")
 func rpc同步属性(流ID: int, 物体标识, 数据: Dictionary) -> void:
 	_执行同步(流ID, 物体标识, 数据) 
 
