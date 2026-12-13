@@ -95,6 +95,16 @@ func _获取属性值(属性路径: String):
 	if 组件节点==null: return null
 	return 组件节点.get(属性名)
 
+## 采集时按类型决定发什么：
+## 「Node」类型是**伪节点**——不能发对象（跨端地址没意义），要发节点标识；
+## 空对象原样发 null（接收端会警告并置空）。
+## 其余类型（Vector2/float/bool/Array…）都是引擎基础类型，直接发。
+func _取同步值(属性名: String):
+	var 值 = _获取属性值(属性名)
+	if 属性配置.获取类型(属性名, 维度) == 需要同步的属性.类型_伪节点 and 值 is Object and 值 != null:
+		return 双端物体查找逻辑.获取标识(值)
+	return 值
+
 func _查找组件节点(组件类名: String) -> Node:
 	if 节点缓存.has(组件类名):
 		var 缓存节点 = 节点缓存[组件类名].get_ref()
@@ -125,14 +135,14 @@ func 取全量数据() -> Dictionary:
 		return {}
 	var 数据:Dictionary = {}
 	for 属性名 in 属性配置.获取属性名列表(维度):
-		数据[属性名] = _获取属性值(属性名)
+		数据[属性名] = _取同步值(属性名)
 	return 数据
 
 func 变化时同步():
 	if not 初始化: return
 	var 变化 = {}
 	for 属性名 in 属性配置.获取属性名列表(维度):
-		var 当前值 = _获取属性值(属性名)
+		var 当前值 = _取同步值(属性名)
 		if _值是否变化(属性名, 当前值):
 			变化[属性名] = 当前值
 			上次值[属性名] = 当前值

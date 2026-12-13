@@ -8,6 +8,8 @@ class_name 属性同步的依赖
 
 # CXT 缓存（按实体ID隔离，防止不同实体间串味）
 var 写入缓存: Dictionary = {}
+## 伪节点解析失败的告警清单（每个属性只报一次，避免每帧刷屏）
+var 已警告伪节点: Dictionary = {}
 
 func _ready() -> void:
 	if 属性配置 == null:
@@ -47,10 +49,31 @@ func _设置属性(物体: Node, 属性路径: String, 值, 维度: String = "2d
 ## 类型按"完整属性路径"查，不能用短名——字典的键是 组件类名.属性名
 func _写入(目标节点: Node, 属性名: String, 值, 实际类型: String = ""):
 	if 目标节点==null:return
+	if 实际类型 == 需要同步的属性.类型_伪节点:
+		目标节点.set(属性名, _解析伪节点(目标节点, 属性名, 值))
+		return
 	if 实际类型 in ["Array", "Dictionary"]:
 		目标节点.set(属性名, 值.duplicate(true))
 	else:
 		目标节点.set(属性名, 值)
+
+## 伪节点：把收到的**标识**换回节点。
+## 解析不到就置空（这是联机两端时序对不上时的正常情况，只警告一次，不刷屏）。
+## 使用这个引用的地方要自己加 is_instance_valid() 判断——错误在引擎那边报更准。
+func _解析伪节点(归属节点: Node, 属性名: String, 标识) -> Node:
+	var 是空:bool = 标识 == null or (标识 is String and (标识 as String).is_empty())
+	if 是空:
+		if not 已警告伪节点.has(属性名):
+			已警告伪节点[属性名] = true
+			push_warning("[属性依赖] 「" + 属性名 + "」收到空引用，已置空")
+		return null
+	var 流ID:int = int(归属节点.get_meta("lid", -1))
+	var 目标:Node = 双端物体查找逻辑.解析标识(流ID, 标识)
+	if 目标 == null:
+		if not 已警告伪节点.has(属性名):
+			已警告伪节点[属性名] = true
+			push_warning("[属性依赖] 「" + 属性名 + "」的目标解析不到（标识=" + str(标识) + "），已置空")
+	return 目标
 
 # CXT 查找 + 缓存
 func _查找组件节点(物体: Node, 组件类名: String) -> Node:
