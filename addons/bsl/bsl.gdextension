@@ -1,0 +1,12 @@
+[configuration]
+entry_symbol = "bsl_library_init"
+compatibility_minimum = "4.5"
+reloadable = false
+
+[libraries]
+windows.debug.x86_64 = "res://addons/bsl/bin/windows/bsl.windows.template_debug.x86_64.dll"
+windows.release.x86_64 = "res://addons/bsl/bin/windows/bsl.windows.template_release.x86_64.dll"
+linux.debug.x86_64 = "res://addons/bsl/bin/linux/libbsl.linux.template_debug.x86_64.so"
+linux.release.x86_64 = "res://addons/bsl/bin/linux/libbsl.linux.template_release.x86_64.so"
+android.debug.arm64 = "res://addons/bsl/bin/android/libbsl.android.template_debug.arm64.so"
+android.release.arm64 = "res://addons/bsl/bin/android/libbsl.android.template_release.arm64.so"
