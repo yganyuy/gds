@@ -8,6 +8,7 @@ var scan_ref: Node = null
 var explicit_ref: Node = null
 var guard_ref: Node = null
 var guard_target: Node = null
+var auto_ref: Node = null
 
 
 func _ready() -> void:
@@ -16,6 +17,10 @@ func _ready() -> void:
     _test_value_guard()
     _test_edge_cases()
     _test_owner_deleted_first()
+    _test_auto_link_native_free()
+    _test_auto_link_owner_destroyed()
+    _test_auto_link_reparent()
+    await _test_auto_link_queue_free()
     print("BSL tests completed.")
 
 
@@ -100,6 +105,57 @@ func _test_owner_deleted_first() -> void:
     BSL.sdel(owner_node)
     assert(not BSL.is_slink(target), "owner deletion must remove its outgoing registration")
     BSL.sdel(target)
+
+
+func _test_auto_link_native_free() -> void:
+    var target: Node = _make_node("AutoFreeTarget")
+    auto_ref = BSL.alink(self, target, "auto_ref")
+    assert(auto_ref == target, "alink must return the target itself")
+    assert(BSL.is_slink(target), "auto-linked target must be reported as linked")
+    assert(BSL.is_alink(target), "auto-linked target must be reported as auto-linked")
+    assert(BSL.is_alink(self), "auto-linked owner must be reported as auto-linked")
+    target.free()
+    assert(auto_ref == null, "auto link must clear on native free()")
+    assert(not BSL.is_alink(self), "owner must no longer be auto-linked")
+
+
+func _test_auto_link_owner_destroyed() -> void:
+    var target: Node = _make_node("AutoOwnerTarget")
+    var owner_script: GDScript = load("res://addons/bsl/tests/bsl_test_owner.gd")
+    var owner_node: Node = owner_script.new()
+    owner_node.name = "AutoOwner"
+    add_child(owner_node)
+
+    var linked: Node = BSL.alink(owner_node, target, "target_ref")
+    owner_node.set("target_ref", linked)
+    assert(BSL.is_alink(target), "target must be auto-linked before owner deletion")
+
+    owner_node.free()
+    assert(not BSL.is_alink(target), "auto owner destruction must remove its outgoing registration")
+    target.free()
+
+
+func _test_auto_link_reparent() -> void:
+    var target: Node = _make_node("AutoReparentTarget")
+    auto_ref = BSL.alink(self, target, "auto_ref")
+    remove_child(target)
+    assert(auto_ref == target, "reparent must not clear an auto link")
+    assert(BSL.is_alink(target), "reparent must not remove an auto link")
+    add_child(target)
+    assert(auto_ref == target, "reparent must keep the auto link")
+    target.free()
+    assert(auto_ref == null, "auto link must clear when the target is really freed")
+
+
+func _test_auto_link_queue_free() -> void:
+    var target: Node = _make_node("AutoQueuedTarget")
+    auto_ref = BSL.alink(self, target, "auto_ref")
+    assert(auto_ref == target, "queue_free test setup must link")
+    target.queue_free()
+    assert(auto_ref == target, "auto link stays until the engine frees the node")
+    await get_tree().process_frame
+    await get_tree().process_frame
+    assert(auto_ref == null, "auto link must clear after queue_free")
 
 
 func _exit_tree() -> void:
